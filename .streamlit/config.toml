@@ -1,10 +1,22 @@
-# Bright light theme for the whole tool. Streamlit reads this file at startup,
-# both locally and on Streamlit Community Cloud.
+# Bright, professional light theme for the whole tool. Streamlit reads this file
+# at startup, both locally and on Streamlit Community Cloud.
 [theme]
 base = "light"
 # Sliders, tabs and highlights. Bright blue that still reads on white (4.5:1).
 primaryColor = "#1A73E8"
 backgroundColor = "#FFFFFF"
-# Sidebar, cards and table backgrounds: a pale sky blue.
-secondaryBackgroundColor = "#EAF3FF"
-textColor = "#1B1F24"
+# Widget, info box and code backgrounds: a very pale blue.
+secondaryBackgroundColor = "#F1F6FD"
+textColor = "#0F172A"
+linkColor = "#1557B0"
+# Inter, a clean sans-serif chosen for a minimal, professional look.
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+headingFont = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+headingFontWeights = [700, 700, 600, 600, 600, 600]
+baseRadius = "10px"
+borderColor = "#E2E8F0"
+dataframeHeaderBackgroundColor = "#F8FAFC"
+
+[client]
+# Hide the developer menu so visitors see a clean header.
+toolbarMode = "minimal"

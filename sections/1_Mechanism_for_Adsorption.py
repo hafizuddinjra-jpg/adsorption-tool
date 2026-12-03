@@ -1,6 +1,7 @@
 """Mechanism for Adsorption: three contacting modes and a comparison table.
 
-This page holds the text and layout. The figures are in modules/mechanism_plots.py.
+This page holds the text and layout. The figures are in modules/mechanism_plots.py
+and the shared styling is in modules/ui.py.
 """
 
 import pandas as pd
@@ -11,15 +12,14 @@ from modules.mechanism_plots import (
     fixed_bed_schematic,
     stirred_tank_schematic,
 )
+from modules.ui import heading
 
-st.set_page_config(page_title="Mechanism for Adsorption", layout="wide")
-
-# Hide the Plotly toolbar. Students use the sliders, not the zoom tools.
+# Hide the Plotly toolbar. The diagrams are for reading, not zooming.
 CHART_CONFIG = {"displayModeBar": False}
 
 
 def show_chart(fig, key):
-    """Draw a figure at full width. Each chart needs its own key across tabs."""
+    """Draw a figure at full width inside a pale panel. Keys keep charts separate across tabs."""
     # Streamlit's default chart text is a pale grey, which is hard to read on the
     # small diagram labels, so the text colour follows the page theme instead.
     # The theme in .streamlit/config.toml wins; without one, follow the viewer's.
@@ -28,21 +28,23 @@ def show_chart(fig, key):
         ink = "#fafafa"
     else:
         ink = st.get_option("theme.textColor") or "#31333f"
-    fig.update_layout(font_color=ink)
+    fig.update_layout(font_color=ink, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)")
     fig.update_xaxes(title_font_color=ink)
     fig.update_yaxes(title_font_color=ink)
-    st.plotly_chart(fig, width="stretch", key=key, config=CHART_CONFIG)
+    with st.container(key=f"figure-{key}"):
+        st.plotly_chart(fig, width="stretch", key=key, config=CHART_CONFIG)
 
 
-def show_pros_and_cons(advantages, disadvantages, applications):
-    """Show the three bullet lists that every tab shares, side by side."""
+def show_pros_and_cons(tab, advantages, disadvantages, applications):
+    """Show the three lists every tab shares, as three cards side by side."""
     sections = [
-        ("Advantages", advantages),
-        ("Disadvantages", disadvantages),
-        ("Typical applications", applications),
+        (":green[:material/check_circle:] Advantages", advantages),
+        (":orange[:material/warning:] Disadvantages", disadvantages),
+        (":blue[:material/factory:] Typical applications", applications),
     ]
-    for column, (title, items) in zip(st.columns(3), sections):
-        with column:
+    st.space("medium")
+    for i, (column, (title, items)) in enumerate(zip(st.columns(3, gap="medium"), sections)):
+        with column, st.container(key=f"card-{tab}-{i}"):
             st.markdown(f"#### {title}")
             st.markdown("\n".join(f"- {item}" for item in items))
 
@@ -54,7 +56,7 @@ def show_pros_and_cons(advantages, disadvantages, applications):
 
 def stirred_tank_tab():
     """Single-stage batch contacting."""
-    schematic, explanation = st.columns([3, 2])
+    schematic, explanation = st.columns([3, 2], gap="large")
     with schematic:
         show_chart(stirred_tank_schematic(), "st_schematic")
     with explanation:
@@ -69,26 +71,29 @@ def stirred_tank_tab():
             "4. Stop stirring and separate the solid by filtering or settling."
         )
 
-    st.markdown("#### Governing equations")
-    st.markdown("Solute balance: what enters the tank equals what is there at the end.")
-    st.latex(r"q_F M + c_F S = q M + c S")
-    st.markdown("Rearranged, this is the operating line, with a slope of $-S/M$:")
-    st.latex(r"q = q_F + \frac{S}{M}\,(c_F - c)")
-    st.markdown("The isotherm gives the equilibrium relationship. Three common forms:")
-    st.latex(r"q = K c \quad \text{(Linear, Henry's law, for dilute solutions)}")
-    st.latex(r"q = K c^{\,n} \quad \text{(Freundlich)}")
-    st.latex(r"q = \frac{q_0\, c}{K + c} \quad \text{(Langmuir)}")
-    st.caption(
-        "In each form, K (and n or $q_0$) are constants found by experiment at a "
-        "fixed temperature."
-    )
-    st.markdown(
-        "The answer lies where the operating line crosses the isotherm, because "
-        "only that point satisfies both. The removal is then:"
-    )
-    st.latex(r"\%\ \text{removal} = \frac{c_F - c}{c_F} \times 100")
+    st.space("medium")
+    with st.container(key="panel-eq-tank"):
+        st.markdown("#### Governing equations")
+        st.markdown("Solute balance: what enters the tank equals what is there at the end.")
+        st.latex(r"q_F M + c_F S = q M + c S")
+        st.markdown("Rearranged, this is the operating line, with a slope of $-S/M$:")
+        st.latex(r"q = q_F + \frac{S}{M}\,(c_F - c)")
+        st.markdown("The isotherm gives the equilibrium relationship. Three common forms:")
+        st.latex(r"q = K c \quad \text{(Linear, Henry's law, for dilute solutions)}")
+        st.latex(r"q = K c^{\,n} \quad \text{(Freundlich)}")
+        st.latex(r"q = \frac{q_0\, c}{K + c} \quad \text{(Langmuir)}")
+        st.caption(
+            "In each form, K (and n or $q_0$) are constants found by experiment at a "
+            "fixed temperature."
+        )
+        st.markdown(
+            "The answer lies where the operating line crosses the isotherm, because "
+            "only that point satisfies both. The removal is then:"
+        )
+        st.latex(r"\%\ \text{removal} = \frac{c_F - c}{c_F} \times 100")
 
     show_pros_and_cons(
+        "tank",
         advantages=[
             "Simple, low-cost equipment",
             "Works well with fine powdered adsorbents",
@@ -115,7 +120,7 @@ def stirred_tank_tab():
 
 def countercurrent_tab():
     """Multi-stage contacting with fluid and adsorbent flowing in opposite ways."""
-    schematic, explanation = st.columns([3, 2])
+    schematic, explanation = st.columns([3, 2], gap="large")
     with schematic:
         show_chart(countercurrent_schematic(3), "cc_schematic")
     with explanation:
@@ -129,21 +134,24 @@ def countercurrent_tab():
             "needs less adsorbent than a single stage."
         )
 
-    st.markdown("#### Governing equations")
-    st.markdown(
-        "Here $S$ and $M$ are flow rates, in L/min and g/min. The overall solute "
-        "balance says that solute in equals solute out:"
-    )
-    st.latex(r"S c_F + M q_{in} = S c_{out} + M q_{out}")
-    st.markdown("The operating line links the two streams passing each other:")
-    st.latex(r"q = q_{in} + \frac{S}{M}\,(c - c_{out})")
-    st.markdown(
-        "Its slope is $+S/M$, whereas the single-stage line has a slope of $-S/M$. "
-        "It runs from ($c_{out}$, $q_{in}$) at the dilute end to ($c_F$, $q_{out}$) "
-        "at the strong end."
-    )
+    st.space("medium")
+    with st.container(key="panel-eq-counter"):
+        st.markdown("#### Governing equations")
+        st.markdown(
+            "Here $S$ and $M$ are flow rates, in L/min and g/min. The overall solute "
+            "balance says that solute in equals solute out:"
+        )
+        st.latex(r"S c_F + M q_{in} = S c_{out} + M q_{out}")
+        st.markdown("The operating line links the two streams passing each other:")
+        st.latex(r"q = q_{in} + \frac{S}{M}\,(c - c_{out})")
+        st.markdown(
+            "Its slope is $+S/M$, whereas the single-stage line has a slope of $-S/M$. "
+            "It runs from ($c_{out}$, $q_{in}$) at the dilute end to ($c_F$, $q_{out}$) "
+            "at the strong end."
+        )
 
     show_pros_and_cons(
+        "counter",
         advantages=[
             "Highest driving force across the process",
             "Uses less adsorbent for the same removal",
@@ -169,7 +177,7 @@ def countercurrent_tab():
 
 def fixed_bed_tab():
     """Packed column with fluid flowing through a stationary adsorbent."""
-    schematic, explanation = st.columns([3, 2])
+    schematic, explanation = st.columns([3, 2], gap="large")
     with schematic:
         show_chart(fixed_bed_schematic(), "fb_schematic")
     with explanation:
@@ -184,36 +192,38 @@ def fixed_bed_tab():
             "the outlet is almost free of solute."
         )
 
-    st.markdown("#### The breakthrough curve")
-    st.markdown(
-        "A breakthrough curve plots the outlet ratio $c/c_0$ against time. It stays "
-        "near zero, then rises in an S shape when the MTZ reaches the outlet. The "
-        "**breakthrough time** $t_b$ is when the outlet reaches its allowed limit, "
-        "often $c/c_0$ between 0.01 and 0.05. The bed is stopped near $t_b$, then "
-        "regenerated or replaced."
-    )
-
-    st.markdown("#### Key ideas")
-    st.markdown(
-        "- $t_t$ is the **time equivalent to total capacity**: how long the feed "
-        "would take to fill the whole bed if all solute were captured.\n"
-        "- $t_u$ is the **time equivalent to usable capacity**: the same idea, but "
-        "only up to $t_b$.\n"
-        "- $H_B$ is the **used bed length**: the part of the bed filled by $t_b$.\n"
-        "- $H_{UNB}$ is the **unused bed length**: the part wasted when the bed is "
-        "stopped, which is about half the MTZ."
-    )
-    st.latex(
-        r"t_t = \int_0^\infty \left(1 - \frac{c}{c_0}\right) dt"
-        r"\qquad t_u = \int_0^{t_b} \left(1 - \frac{c}{c_0}\right) dt"
-    )
-    st.latex(
-        r"H_B = \frac{t_u}{t_t}\, H_T"
-        r"\qquad H_{UNB} = \left(1 - \frac{t_u}{t_t}\right) H_T"
-    )
-    st.info("Full design calculation is in the Design Fixed Bed section.")
+    st.space("medium")
+    with st.container(key="panel-eq-bed"):
+        st.markdown("#### The breakthrough curve")
+        st.markdown(
+            "A breakthrough curve plots the outlet ratio $c/c_0$ against time. It stays "
+            "near zero, then rises in an S shape when the MTZ reaches the outlet. The "
+            "**breakthrough time** $t_b$ is when the outlet reaches its allowed limit, "
+            "often $c/c_0$ between 0.01 and 0.05. The bed is stopped near $t_b$, then "
+            "regenerated or replaced."
+        )
+        st.markdown("#### Key ideas")
+        st.markdown(
+            "- $t_t$ is the **time equivalent to total capacity**: how long the feed "
+            "would take to fill the whole bed if all solute were captured.\n"
+            "- $t_u$ is the **time equivalent to usable capacity**: the same idea, but "
+            "only up to $t_b$.\n"
+            "- $H_B$ is the **used bed length**: the part of the bed filled by $t_b$.\n"
+            "- $H_{UNB}$ is the **unused bed length**: the part wasted when the bed is "
+            "stopped, which is about half the MTZ."
+        )
+        st.latex(
+            r"t_t = \int_0^\infty \left(1 - \frac{c}{c_0}\right) dt"
+            r"\qquad t_u = \int_0^{t_b} \left(1 - \frac{c}{c_0}\right) dt"
+        )
+        st.latex(
+            r"H_B = \frac{t_u}{t_t}\, H_T"
+            r"\qquad H_{UNB} = \left(1 - \frac{t_u}{t_t}\right) H_T"
+        )
+    st.info("Full design calculation is in the Design Fixed Bed section.", icon=":material/info:")
 
     show_pros_and_cons(
+        "bed",
         advantages=[
             "No moving solids, so the equipment is simple",
             "Can reach very low outlet concentrations",
@@ -236,21 +246,32 @@ def fixed_bed_tab():
 # Page layout
 # ---------------------------------------------------------------------------
 
-st.title("Mechanism for Adsorption")
-st.write(
-    "Adsorption is a separation process in which a solute moves from a fluid and "
-    "attaches to the surface of a porous solid. The solute keeps transferring until "
-    "equilibrium is reached, when the amount on the solid stops changing. At that "
-    "point the fluid concentration and the solid loading are linked by an isotherm. "
-    "How the fluid and solid are brought together decides how well the solid is used, "
-    "and the tabs below compare three ways of doing this."
-)
+# The chip shows the symbol used in the equations, or a plain label when there is none.
+TERMS = [
+    ("Solid", "Adsorbent", "The porous solid that takes up the solute, such as activated carbon."),
+    ("Solute", "Adsorbate", "The solute removed from the fluid, such as phenol."),
+    ("<em>q</em>", "Equilibrium loading", "Solute held per mass of adsorbent at equilibrium, in mg/g."),
+    ("<em>c</em>", "Fluid concentration", "Solute per volume of fluid, in mg/L."),
+]
 
-terms = st.columns(4)
-terms[0].markdown("**Adsorbent**  \nThe porous solid that takes up the solute, such as activated carbon.")
-terms[1].markdown("**Adsorbate**  \nThe solute removed from the fluid, such as phenol.")
-terms[2].markdown("**Equilibrium loading, q**  \nSolute held per mass of adsorbent at equilibrium, in mg/g.")
-terms[3].markdown("**Fluid concentration, c**  \nSolute per volume of fluid, in mg/L.")
+st.html(
+    '<span class="ads-eyebrow">Section 1</span>'
+    '<h1 class="ads-title ads-title-lg">Mechanism for Adsorption</h1>'
+    '<p class="ads-lead">Adsorption is a separation process in which a solute moves '
+    "from a fluid and attaches to the surface of a porous solid. The solute keeps "
+    "transferring until equilibrium is reached, when the amount on the solid stops "
+    "changing. At that point the fluid concentration and the solid loading are linked "
+    "by an isotherm. How the fluid and solid are brought together decides how well the "
+    "solid is used, and the tabs below compare three ways of doing this.</p>"
+    '<div class="ads-terms">'
+    + "".join(
+        f'<div class="ads-term"><span class="ads-term-symbol">{symbol}</span>'
+        f'<p class="ads-term-name">{name}</p><p class="ads-term-text">{text}</p></div>'
+        for symbol, name, text in TERMS
+    )
+    + "</div>"
+)
+st.space("medium")
 
 tab_stirred, tab_countercurrent, tab_fixed = st.tabs(
     ["Stirred Tank", "Continuous Countercurrent", "Fixed Bed"]
@@ -262,8 +283,16 @@ with tab_countercurrent:
 with tab_fixed:
     fixed_bed_tab()
 
-st.divider()
-st.subheader("Comparing the three modes")
+st.space("large")
+st.html(
+    heading(
+        "Summary",
+        "Comparing the three modes",
+        "How each contacting mode runs, how well it uses the adsorbent, and where it fits.",
+        size="md",
+    )
+)
+st.space("small")
 comparison = pd.DataFrame(
     {
         "Contacting mode": ["Stirred tank", "Continuous countercurrent", "Fixed bed"],

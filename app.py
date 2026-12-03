@@ -1,43 +1,36 @@
-"""Home page of the adsorption learning tool.
+"""Entry point of the adsorption learning tool.
 
 Run with: streamlit run app.py
 
-Streamlit finds every file in pages/ automatically. To add a section later, put
-its file in pages/ and swap its "Coming soon" card below for a st.page_link.
+This file sets up the page, the shared styling and the top navigation bar, then
+runs whichever page the visitor opened. To add a section later, create its page
+file and add one st.Page line to PAGES below (and swap its "Coming soon" card on
+the home page for a link).
 """
 
 import streamlit as st
 
-st.set_page_config(page_title="Adsorption Learning Tool", layout="wide")
+from modules.ui import footer, inject_css
 
-st.title("Adsorption Learning Tool")
-st.write(
-    "An interactive guide to adsorption for chemical engineering students. Start "
-    "with how adsorption works, then move on to calculations and column design as "
-    "those sections become available."
+st.set_page_config(
+    page_title="Adsorption Learning Tool",
+    page_icon=":material/science:",
+    layout="wide",
 )
+inject_css()
 
-mechanism, batch, fixed_bed = st.columns(3)
+PAGES = [
+    st.Page("home.py", title="Home", icon=":material/home:", default=True),
+    st.Page(
+        # Page files live in sections/, not pages/: a pages/ folder makes Streamlit
+        # open the page file on its own and skip this script's styles and navigation.
+        "sections/1_Mechanism_for_Adsorption.py",
+        title="Mechanism for Adsorption",
+        icon=":material/science:",
+        # Keeps the same web address the page had before the navigation bar.
+        url_path="Mechanism_for_Adsorption",
+    ),
+]
 
-with mechanism:
-    with st.container(border=True):
-        st.subheader("1. Mechanism for Adsorption")
-        st.write(
-            "See how stirred tank, countercurrent and fixed bed contacting work, "
-            "with interactive demos for each."
-        )
-        st.page_link(
-            "pages/1_Mechanism_for_Adsorption.py", label="Open this section", icon="➡️"
-        )
-
-with batch:
-    with st.container(border=True):
-        st.subheader("2. Batch Adsorption Calculation")
-        st.write("Work through batch adsorption calculations step by step.")
-        st.caption("Coming soon")
-
-with fixed_bed:
-    with st.container(border=True):
-        st.subheader("3. Design Fixed Bed Reactor")
-        st.write("Size a fixed bed column from breakthrough data.")
-        st.caption("Coming soon")
+st.navigation(PAGES, position="top").run()
+footer()

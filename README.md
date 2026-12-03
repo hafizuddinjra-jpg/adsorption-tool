@@ -31,26 +31,39 @@ thousands of package files.
 
 ```text
 adsorption_tool/
-├── app.py                            Home page
+├── app.py                            Entry point: page setup, styles, top navigation
+├── home.py                           Home page: hero and one card per section
 ├── .streamlit/
-│   └── config.toml                   Colour theme (bright light theme)
-├── pages/
+│   └── config.toml                   Theme: colours, Inter font, corner radius
+├── sections/
 │   └── 1_Mechanism_for_Adsorption.py Mechanism section
 ├── modules/
+│   ├── ui.py                         Shared look: CSS, cards, badges, headings, footer
 │   ├── isotherms.py                  Isotherms and batch balance (reusable)
 │   └── mechanism_plots.py            Plotly figures for the Mechanism page
 ├── requirements.txt
 └── README.md
 ```
 
+## Design
+
+The look is minimal and clean: white space, thin borders, high contrast text and
+the Inter typeface, with the bright blue `#1A73E8` as the accent colour. The
+direction came from the UI UX Pro Max design-system search. The hero and the
+section cards are adapted from two 21st.dev components, "Feature Hero" and
+"Feature Grid Spotlight Cards".
+
+All the custom styling lives in `modules/ui.py`. Change the colour tokens at the
+top of its `CSS` block, or the theme in `.streamlit/config.toml`, to restyle the
+whole tool. Streamlit gives each container made with `st.container(key=...)` the
+CSS class `st-key-<key>`, which is how the styles reach the cards and panels.
+
 ## Adding a section later
 
-1. Add a file to `pages/`, such as `2_Batch_Adsorption_Calculation.py`.
-2. In `app.py`, replace that section's "Coming soon" caption with a `st.page_link`.
-3. Import from `modules/isotherms.py` to reuse the isotherms and the batch solver.
-
-## Illustrative content
-
-The countercurrent demo assumes ideal stages and a linear isotherm. The fixed bed
-demo uses a logistic function. Both are for teaching and are labelled illustrative
-in the tool, so neither should be used for design.
+1. Add a file to `sections/`, such as `2_Batch_Adsorption_Calculation.py`.
+   Do not name the folder `pages/`: Streamlit would then open the page file on
+   its own and skip the styles and navigation set up in `app.py`.
+2. In `app.py`, add an `st.Page` line for it to `PAGES`.
+3. In `home.py`, set that section's `"page"` to the new file, so its card shows
+   "Available" and an "Open section" link.
+4. Import from `modules/isotherms.py` to reuse the isotherms and the batch solver.
