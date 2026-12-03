@@ -12,27 +12,7 @@ from modules.mechanism_plots import (
     fixed_bed_schematic,
     stirred_tank_schematic,
 )
-from modules.ui import heading
-
-# Hide the Plotly toolbar. The diagrams are for reading, not zooming.
-CHART_CONFIG = {"displayModeBar": False}
-
-
-def show_chart(fig, key):
-    """Draw a figure at full width inside a pale panel. Keys keep charts separate across tabs."""
-    # Streamlit's default chart text is a pale grey, which is hard to read on the
-    # small diagram labels, so the text colour follows the page theme instead.
-    # The theme in .streamlit/config.toml wins; without one, follow the viewer's.
-    base = st.get_option("theme.base") or st.context.theme.type
-    if base == "dark":
-        ink = "#fafafa"
-    else:
-        ink = st.get_option("theme.textColor") or "#31333f"
-    fig.update_layout(font_color=ink, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)")
-    fig.update_xaxes(title_font_color=ink)
-    fig.update_yaxes(title_font_color=ink)
-    with st.container(key=f"figure-{key}"):
-        st.plotly_chart(fig, width="stretch", key=key, config=CHART_CONFIG)
+from modules.ui import heading, show_chart
 
 
 def show_pros_and_cons(tab, advantages, disadvantages, applications):

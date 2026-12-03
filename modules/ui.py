@@ -11,6 +11,7 @@ the styles below reach the cards, panels and figures built in the pages.
 """
 
 import html
+import math
 
 import streamlit as st
 
@@ -138,6 +139,14 @@ CSS = """
 [class*="st-key-figure-"] { padding: 0.5rem; border: 1px solid var(--ads-line); border-radius: var(--ads-radius); background: var(--ads-surface); }
 [class*="st-key-panel-"] { padding: 1.5rem 1.75rem 1rem; border: 1px solid var(--ads-line); border-radius: var(--ads-radius); background: var(--ads-surface); }
 
+/* Input forms: white boxes, so the pale input fields keep their contrast */
+[class*="st-key-form-"] { padding: 1.4rem 1.5rem 1.1rem; border: 1px solid var(--ads-line); border-radius: var(--ads-radius); background: #FFFFFF; }
+
+/* Result numbers */
+[data-testid="stMetric"] { background: #FFFFFF; }
+[data-testid="stMetricLabel"] p { color: var(--ads-muted); font-weight: 600; }
+[data-testid="stMetricValue"] { color: var(--ads-ink); font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; }
+
 /* Comparison table */
 [data-testid="stTable"] table { border-collapse: collapse; }
 [data-testid="stTable"] th { background: var(--ads-surface); color: var(--ads-ink); font-weight: 600; }
@@ -186,6 +195,59 @@ def heading(eyebrow, title, lead=None, size="lg", center=False):
         f'<h2 class="ads-title ads-title-{size}">{html.escape(title)}</h2>'
         f"{lead_html}</div>"
     )
+
+
+def show_chart(fig, key):
+    """Draw a Plotly figure at full width inside a pale panel.
+
+    Keys keep charts separate across tabs. The Plotly toolbar is hidden, since
+    the charts are for reading, and hover still shows the values.
+    """
+    # Streamlit's default chart text is a pale grey, which is hard to read on the
+    # small diagram labels, so the text colour follows the page theme instead.
+    # The theme in .streamlit/config.toml wins; without one, follow the viewer's.
+    base = st.get_option("theme.base") or st.context.theme.type
+    if base == "dark":
+        ink = "#fafafa"
+    else:
+        ink = st.get_option("theme.textColor") or "#31333f"
+    fig.update_layout(font_color=ink, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)")
+    fig.update_xaxes(title_font_color=ink)
+    fig.update_yaxes(title_font_color=ink)
+    with st.container(key=f"figure-{key}"):
+        st.plotly_chart(fig, width="stretch", key=key, config={"displayModeBar": False})
+
+
+def _significant(x, sig):
+    """Mantissa text and power of ten for x, rounded to sig significant figures.
+
+    The power is None when the number reads well without one (0.0001 to 999999).
+    Trailing zeros are dropped, so 1.400 shows as 1.4.
+    """
+    if x == 0 or not math.isfinite(x):
+        return f"{x:g}", None
+    exponent = math.floor(math.log10(abs(x)))
+    if -4 <= exponent < 6:
+        text = f"{x:.{max(sig - 1 - exponent, 0)}f}"
+        if "." in text:
+            text = text.rstrip("0").rstrip(".")
+        return text, None
+    mantissa, power = f"{x:.{sig - 1}e}".split("e")
+    if "." in mantissa:
+        mantissa = mantissa.rstrip("0").rstrip(".")
+    return mantissa, int(power)
+
+
+def fmt_number(x, sig=4):
+    """A number as plain text with sig significant figures, such as 0.06243 or 2.5e-07."""
+    mantissa, power = _significant(x, sig)
+    return mantissa if power is None else f"{mantissa}e{power}"
+
+
+def latex_number(x, sig=4):
+    """A number for st.latex with sig significant figures, such as 2.5 \\times 10^{-7}."""
+    mantissa, power = _significant(x, sig)
+    return mantissa if power is None else rf"{mantissa} \times 10^{{{power}}}"
 
 
 def footer():

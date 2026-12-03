@@ -8,20 +8,15 @@ import numpy as np
 import plotly.graph_objects as go
 from plotly.colors import sample_colorscale
 
-from modules.isotherms import batch_operating_line
-
-# One colour per material, used in all three tabs. Both pass the colour-blind
-# and contrast checks on light and dark backgrounds.
+# One colour per material, used in all three tabs and by the batch charts in
+# modules/batch_plots.py. Both pass the colour-blind and contrast checks on light
+# and dark backgrounds.
 FLUID_COLOR = "#2a78d6"
 ADSORBENT_COLOR = "#d95926"
 EQUIPMENT_COLOR = "#898781"
-GRID_COLOR = "rgba(137, 135, 129, 0.25)"
 
 # Fixed bed colour scale: pale means fresh, full adsorbent colour means saturated.
 COLUMN_COLORSCALE = [[0.0, "#fbe4d8"], [1.0, ADSORBENT_COLOR]]
-
-# Marker for "you are here" points. A white centre reads on either background.
-CURRENT_POINT = dict(size=14, color="#ffffff", line=dict(color="#52514e", width=3))
 
 # ---------------------------------------------------------------------------
 # Drawing helpers
@@ -72,19 +67,6 @@ def _label(fig, x, y, text, size=13, **kwargs):
     fig.add_annotation(
         x=x, y=y, text=text, showarrow=False, font=dict(size=size), **kwargs
     )
-
-
-def _style_chart(fig, x_title, y_title, height, title=None):
-    """Apply the same axes, grid and spacing to every chart."""
-    fig.update_layout(
-        height=height,
-        title=dict(text=title, font=dict(size=15)) if title else None,
-        margin=dict(l=60, r=24, t=70 if title else 40, b=56),
-        legend=dict(orientation="h", yanchor="bottom", y=1.0, x=0),
-        hovermode="closest",
-    )
-    fig.update_xaxes(title_text=x_title, gridcolor=GRID_COLOR, zeroline=False)
-    fig.update_yaxes(title_text=y_title, gridcolor=GRID_COLOR, zeroline=False)
 
 
 # ---------------------------------------------------------------------------
@@ -178,76 +160,6 @@ def stirred_tank_schematic():
     _label(fig, 11.8, 2.5, "Treated solution<br>c (mg/L)")
     _arrow(fig, (10.7, 1.0), (12.9, 1.0), ADSORBENT_COLOR)
     _label(fig, 11.8, 0.3, "Spent adsorbent<br>q (mg/g)")
-    return fig
-
-
-def batch_equilibrium_plot(c_F, S, M, isotherm, c_eq, q_eq, q_F=0.0):
-    """Isotherm and operating line on a q vs c graph, with their crossing marked.
-
-    Not used on the Mechanism page any more. Kept for the Batch Adsorption
-    Calculation section, which solves exactly this problem.
-
-    Args:
-        c_F: Feed concentration in mg/L.
-        S: Volume of solution in L.
-        M: Mass of adsorbent in g.
-        isotherm: Function that takes c in mg/L and returns q in mg/g.
-        c_eq: Equilibrium concentration in mg/L.
-        q_eq: Equilibrium loading in mg/g.
-        q_F: Initial loading on the adsorbent in mg/g.
-    """
-    c = np.linspace(0.0, c_F * 1.1, 300)
-    fig = go.Figure()
-    fig.add_trace(
-        go.Scatter(
-            x=c,
-            y=isotherm(c),
-            mode="lines",
-            name="Isotherm (equilibrium)",
-            line=dict(color=ADSORBENT_COLOR, width=2.5),
-            hovertemplate="c = %{x:.1f} mg/L<br>q = %{y:.1f} mg/g<extra>Isotherm</extra>",
-        )
-    )
-    fig.add_trace(
-        go.Scatter(
-            x=c,
-            y=batch_operating_line(c, c_F, S, M, q_F),
-            mode="lines",
-            name="Operating line (slope −S/M)",
-            line=dict(color=FLUID_COLOR, width=2.5),
-            hovertemplate="c = %{x:.1f} mg/L<br>q = %{y:.1f} mg/g<extra>Operating line</extra>",
-        )
-    )
-    fig.add_trace(
-        go.Scatter(
-            x=[c_eq],
-            y=[q_eq],
-            mode="markers",
-            name="Equilibrium point",
-            marker=CURRENT_POINT,
-            hovertemplate="c = %{x:.1f} mg/L<br>q = %{y:.1f} mg/g<extra>Equilibrium</extra>",
-        )
-    )
-    # The label sits to the right, in the gap that opens between the two lines.
-    fig.add_annotation(
-        x=c_eq,
-        y=q_eq,
-        text=f"Equilibrium<br>c = {c_eq:.1f} mg/L<br>q = {q_eq:.1f} mg/g",
-        align="left",
-        ax=75,
-        ay=0,
-        xanchor="left",
-        arrowcolor=EQUIPMENT_COLOR,
-        arrowwidth=1,
-        arrowhead=0,
-    )
-
-    # A very steep operating line would stretch the axis and flatten the
-    # isotherm, so the q axis follows the isotherm and the equilibrium point.
-    q_top = 1.25 * max(float(isotherm(c_F)), q_eq)
-    _style_chart(fig, "Fluid concentration c (mg/L)", "Loading q (mg/g)", 460)
-    fig.update_xaxes(range=[0, c_F * 1.1])
-    fig.update_yaxes(range=[0, q_top])
     return fig
 
 

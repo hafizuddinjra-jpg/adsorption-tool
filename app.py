@@ -30,6 +30,12 @@ PAGES = [
         # Keeps the same web address the page had before the navigation bar.
         url_path="Mechanism_for_Adsorption",
     ),
+    st.Page(
+        "sections/2_Batch_Adsorption_Calculation.py",
+        title="Batch Adsorption Calculation",
+        icon=":material/calculate:",
+        url_path="Batch_Adsorption_Calculation",
+    ),
 ]
 
 st.navigation(PAGES, position="top").run()

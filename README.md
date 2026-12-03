@@ -6,7 +6,7 @@ students. It runs locally in a web browser, with no login or database.
 | Section | Status |
 |---|---|
 | 1. Mechanism for Adsorption | Available |
-| 2. Batch Adsorption Calculation | Coming soon |
+| 2. Batch Adsorption Calculation | Available |
 | 3. Design Fixed Bed Reactor | Coming soon |
 
 ## Install and run on Windows
@@ -36,11 +36,14 @@ adsorption_tool/
 ├── .streamlit/
 │   └── config.toml                   Theme: colours, Inter font, corner radius
 ├── sections/
-│   └── 1_Mechanism_for_Adsorption.py Mechanism section
+│   ├── 1_Mechanism_for_Adsorption.py Mechanism section
+│   └── 2_Batch_Adsorption_Calculation.py  Batch section: equilibrium, adsorbent
+│                                     needed, and isotherm fitting, with working
 ├── modules/
-│   ├── ui.py                         Shared look: CSS, cards, badges, headings, footer
-│   ├── isotherms.py                  Isotherms and batch balance (reusable)
-│   └── mechanism_plots.py            Plotly figures for the Mechanism page
+│   ├── ui.py                         Shared look: CSS, cards, charts, number format
+│   ├── isotherms.py                  Isotherms, batch balance and isotherm fits
+│   ├── mechanism_plots.py            Plotly figures for the Mechanism page
+│   └── batch_plots.py                Plotly charts for the Batch page
 ├── requirements.txt
 └── README.md
 ```

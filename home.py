@@ -50,8 +50,10 @@ SECTIONS = [
         "icon": "calculate",
         "number": "Section 2",
         "title": "Batch Adsorption Calculation",
-        "text": "Work through batch adsorption calculations step by step.",
-        "page": None,
+        "text": "Solve batch problems with the full working shown: find the "
+        "equilibrium, find the adsorbent needed for a target removal, or fit an "
+        "isotherm to lab data.",
+        "page": "sections/2_Batch_Adsorption_Calculation.py",
     },
     {
         "key": "card-course-3",
