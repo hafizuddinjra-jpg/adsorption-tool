@@ -142,6 +142,13 @@ CSS = """
 /* Input forms: white boxes, so the pale input fields keep their contrast */
 [class*="st-key-form-"] { padding: 1.4rem 1.5rem 1.1rem; border: 1px solid var(--ads-line); border-radius: var(--ads-radius); background: #FFFFFF; }
 
+/* "?" headers that open the step-by-step working when clicked */
+[data-testid="stExpander"] details { border: 1px solid var(--ads-line); border-radius: var(--ads-radius); background: var(--ads-surface); }
+[data-testid="stExpander"] summary { min-height: 52px; padding: 0.75rem 1.25rem; }
+[data-testid="stExpander"] summary p { font-size: 1rem; font-weight: 600; color: var(--ads-ink); }
+[data-testid="stExpander"] summary:hover p { color: var(--ads-primary-ink); }
+[data-testid="stExpander"] summary [data-testid="stExpanderIcon"] { color: var(--ads-primary); font-size: 1.5rem; }
+
 /* Result numbers */
 [data-testid="stMetric"] { background: #FFFFFF; }
 [data-testid="stMetricLabel"] p { color: var(--ads-muted); font-weight: 600; }

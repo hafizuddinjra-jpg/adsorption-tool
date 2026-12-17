@@ -251,9 +251,14 @@ def show_problems(problems):
 
 
 def show_steps(key, steps):
-    """Numbered worked steps in a pale panel. Each step is (title, text, equations)."""
-    with st.container(key=f"panel-steps-{key}"):
-        st.markdown("#### Step-by-step working")
+    """Numbered worked steps, hidden behind a "?" header until the student opens it.
+
+    Students try the question first, then click to check their working. Each
+    step is (title, text, equations). The key names the tool, for reading code.
+    """
+    with st.expander(
+        "How is this calculated? Show the step-by-step working", icon=":material/help:"
+    ):
         for number, (title, text, equations) in enumerate(steps, start=1):
             st.markdown(f"**Step {number}. {title}.** {text}")
             for equation in equations:
